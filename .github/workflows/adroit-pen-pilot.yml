@@ -4,6 +4,7 @@ on:
     branches: [experiment/adroit-pen-drop-ablation]
     paths:
       - "experiments/adroit_pen_drop/**"
+      - "pyproject.toml"
       - ".github/workflows/adroit-pen-pilot.yml"
   workflow_dispatch:
 permissions:
