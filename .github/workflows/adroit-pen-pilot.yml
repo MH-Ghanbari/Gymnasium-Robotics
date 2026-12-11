@@ -12,7 +12,7 @@ permissions:
 env:
   OMP_NUM_THREADS: "1"
   MKL_NUM_THREADS: "1"
-  MUJOCO_GL: egl
+  MUJOCO_GL: "disable"
 jobs:
   smoke:
     runs-on: ubuntu-latest
@@ -22,8 +22,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - run: sudo apt-get update && sudo apt-get install -y libgl1 libglfw3
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -e . stable-baselines3==2.7.1
+      - run: pip install -e . stable-baselines3==2.7.1 mujoco==3.3.7
       - run: python experiments/adroit_pen_drop/ablation.py --smoke
   pilot:
     needs: smoke
@@ -40,8 +41,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - run: sudo apt-get update && sudo apt-get install -y libgl1 libglfw3
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -e . stable-baselines3==2.7.1
+      - run: pip install -e . stable-baselines3==2.7.1 mujoco==3.3.7
       - run: python experiments/adroit_pen_drop/ablation.py --condition ${{ matrix.condition }} --seed ${{ matrix.seed }} --steps 100000 --eval-episodes 30 --output results/metrics.json
       - uses: actions/upload-artifact@v4
         with:
