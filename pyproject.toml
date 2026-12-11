@@ -56,6 +56,9 @@ Documentation = "https://robotics.farama.org"
 [tool.setuptools]
 include-package-data = true
 
+[tool.setuptools.packages.find]
+include = ["gymnasium_robotics", "gymnasium_robotics.*"]
+
 [tool.setuptools.package-data]
 gymnasium_robotics = [
     "envs/assets/LICENSE.md",
