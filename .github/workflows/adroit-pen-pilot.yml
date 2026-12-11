@@ -1,0 +1,49 @@
+name: Adroit pen termination pilot
+on:
+  push:
+    branches: [experiment/adroit-pen-drop-ablation]
+    paths:
+      - "experiments/adroit_pen_drop/**"
+      - ".github/workflows/adroit-pen-pilot.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  OMP_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  MUJOCO_GL: egl
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -e . stable-baselines3==2.7.1
+      - run: python experiments/adroit_pen_drop/ablation.py --smoke
+  pilot:
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        condition: [baseline, terminate]
+        seed: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -e . stable-baselines3==2.7.1
+      - run: python experiments/adroit_pen_drop/ablation.py --condition ${{ matrix.condition }} --seed ${{ matrix.seed }} --steps 100000 --eval-episodes 30 --output results/metrics.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pen-${{ matrix.condition }}-${{ matrix.seed }}
+          path: results/
+          retention-days: 30
